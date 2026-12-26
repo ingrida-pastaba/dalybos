@@ -39,8 +39,12 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--i
 #empty{padding-block:48px 72px;display:grid;gap:18px;justify-items:start}#empty p{max-width:56ch}
 </style>
 <header class="top"><div class="w">
-  <div class="bar"><span id="me"></span><span class="sp"></span><button class="text" id="reload" data-act="reload" hidden>Atnaujinti</button></div>
+  <div class="bar"><span id="me"></span><span class="sp"></span><button class="text" id="reload" data-act="reload" hidden>Atnaujinti</button><button class="text" id="out" data-act="out" hidden>Atsijungti</button></div>
   <p id="status" role="status">Kraunami duomenys iš lentelės…</p>
+  <section id="login" hidden><h1 id="lt"></h1><form id="lf" novalidate style="display:grid;gap:14px;max-width:360px;margin-top:22px">
+    <label class="f">Vardas<select id="ln"></select></label>
+    <label class="f">PIN kodas<input id="lp" type="password" inputmode="numeric" autocomplete="current-password" maxlength="20"></label>
+    <button class="main" id="lb">Prisijungti</button><p id="le" class="bad" role="status"></p></form></section>
   <section id="sum" hidden>
     <div class="head"><div><h1 id="gname"></h1><p id="gtot" style="margin-top:8px"></p></div>
     <div class="acts"><button class="scan" data-act="add">Pridėti išlaidą</button><button id="paste" data-act="paste" hidden>Įklijuoti čekį</button></div></div>
@@ -170,19 +174,19 @@ function settle(b){
 }
 
 let S=null,groups=[],xs=[],got=false,D=null,busy=false,undo=null,toastT;
-/* Nuoroda: …/#a=<diegimo numeris>&k=<raktas>. Įsimenama, kad ikona veiktų ir be jos. */
+/* Bendra nuoroda: …/#a=<diegimo numeris>. Asmeninė dar turi &k=<raktas>. Prisijungimas įsimenamas šiame įrenginyje. */
 let L=location.hash.slice(1);if(!L)L=ls.get('dalybos-n')||'';
-const Q=new URLSearchParams(L),A=/^[\w-]{20,200}$/.test(Q.get('a')||'')?Q.get('a'):'',K=Q.get('k')||'';
+const Q=new URLSearchParams(L),A=/^[\w-]{20,200}$/.test(Q.get('a')||'')?Q.get('a'):'',KL='dalybos-k-'+A;let K=Q.get('k')||ls.get(KL)||'';
 addEventListener('hashchange',()=>location.reload());
 const grp=()=>groups[0],mem=()=>grp()?.members||[],nm=i=>String(i||'?'),mine=x=>S.admin||x.by===S.me;
 const say=t=>{$('status').textContent=t;$('status').hidden=!t};
 async function run(f,x){
-  if(!A||!K)throw'Atidarykite savo asmeninę nuorodą.';let j;
+  if(!A)throw'Atidarykite grupės nuorodą.';let j;
   try{const r=await fetch('https://script.google.com/macros/s/'+A+'/exec',{method:'POST',body:JSON.stringify({f,k:K,x}),credentials:'omit',redirect:'follow'});j=JSON.parse(await r.text())}
   catch{throw'Nepavyko pasiekti lentelės. Patikrinkite ryšį ir bandykite dar kartą.'}
   if(j.error)throw j.error;return j;
 }
-function take(j){if(!location.hash)history.replaceState(null,'','#'+L);ls.set('dalybos-n',L);document.title=j.title;S=j;got=true;groups=[{id:'g',name:j.title,members:j.members}];xs=j.xs.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));say('');$('me').textContent='Prisijungta: '+j.me;$('paste').hidden=!j.admin;$('reload').hidden=false;draw()}
+function take(j){if(!location.hash)history.replaceState(null,'','#a='+A);ls.set('dalybos-n','a='+A);ls.set(KL,K);$('login').hidden=true;$('out').hidden=false;document.title=j.title;S=j;got=true;groups=[{id:'g',name:j.title,members:j.members}];xs=j.xs.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));say('');$('me').textContent='Prisijungta: '+j.me;$('paste').hidden=!j.admin;$('reload').hidden=false;draw()}
 const pack=d=>({id:d.id||d.nid,kind:d.kind,title:d.title,note:d.note,date:d.date,total:d.total,payer:d.payer,to:d.to,mode:d.mode,on:d.on,w:d.w,a:d.a,cat:d.cat,items:d.items.map(i=>({name:i.name,amt:i.amt,cat:i.cat||d.cat,who:[...i.who]}))});
 function toast(t,fn,end){clearTimeout(toastT);undo?.end?.();undo=fn||end?{fn,end}:null;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!fn;toastT=setTimeout(()=>{undo?.end?.();undo=null;$('toast').hidden=true},7000)}
 
@@ -241,7 +245,15 @@ async function saveEd(){
 async function delEd(){const b=$('edel');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Tikrai ištrinti?';return}
   if(busy)return;busy=true;b.textContent='Trinama…';const p=pack(load(xs.find(e=>e.id===D.id)));
   try{const j=await run('deleteItem',D.id);closeEd();take(j);toast('Ištrinta.',()=>run('saveItem',p).then(take).catch(e=>toast(String(e))))}catch(e){$('err').textContent=String(e)}busy=false}
-async function reload(){try{take(await run('getData'))}catch(e){say(String(e))}}
+async function login(){
+  K='';for(const i of['sum','main','reload','out'])$(i).hidden=true;$('me').textContent='';
+  try{const j=await run('vardai');say('');document.title=$('lt').textContent=j.title;$('ln').innerHTML='<option value="">Pasirinkite</option>'+j.names.map(n=>`<option value="${esc(n)}">${esc(n)}</option>`).join('');$('login').hidden=false}catch(e){say(String(e))}}
+async function doLogin(){
+  if(busy)return;if(!$('ln').value||!$('lp').value.trim())return void($('le').textContent='Pasirinkite vardą ir įveskite PIN.');
+  busy=true;$('lb').disabled=true;$('lb').textContent='Jungiamasi…';$('le').textContent='';
+  try{K=(await run('jungtis',{name:$('ln').value,pin:$('lp').value})).k;$('lp').value='';take(await run('getData'))}catch(e){K='';$('le').textContent=String(e)}
+  busy=false;$('lb').disabled=false;$('lb').textContent='Prisijungti'}
+async function reload(){if(!K)return login();try{take(await run('getData'))}catch(e){if(/^Neturite prieigos/.test(e)){ls.set(KL,'');return login()}say(String(e))}}
 function pasteR(){
   let j;try{const t=$('ptext').value;j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{j=null}
   if(!j||j.v!=='cekis1'||!Array.isArray(j.items))return void($('perr').textContent='Tai ne nukopijuotas čekis. Claude programėlėje spauskite „Kopijuoti“ ir įklijuokite dar kartą.');
@@ -250,7 +262,7 @@ function pasteR(){
 }
 
 const acts={
-  reload,paste(){$('ptext').value='';$('perr').textContent='';$('pd').showModal()},pclose:()=>$('pd').close(),
+  reload,out(){ls.set(KL,'');got=false;xs=[];if(Q.get('k'))location.hash='a='+A;else login()},paste(){$('ptext').value='';$('perr').textContent='';$('pd').showModal()},pclose:()=>$('pd').close(),
   add:()=>openEd(fresh()),open:b=>{const x=xs.find(e=>e.id===b.dataset.id);x&&openEd(load(x))},
   pay(b){const s=settle(balances(mem(),xs))[b.dataset.i];s&&openEd(fresh({kind:'transfer',payer:s.from,to:s.to,total:plain(s.c)}))},
   close:closeEd,del:delEd,
@@ -264,7 +276,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(
 document.addEventListener('input',e=>{const t=e.target,s=t.dataset;
   if(t.id==='q')return draw();if(t.id==='cp'){cp=t.value;return drawCats()}if(t.id==='cm'){cm=t.value;return drawCats()}if(!D)return;
   if(s.f){D[s.f]=t.value;if(s.f==='date')D.dt=true;D.chk[s.f]=false;t.classList.remove('chk')}else if(s.on)D.on[s.on]=t.checked;else if(s.w)D.w[s.w]=t.value;else if(s.a)D.a[s.a]=t.value;else if(s.it){D.items[s.it][s.k]=t.value;if(s.k==='amt'){D.items[s.it].chk=false;t.classList.remove('chk')}}else return;calc()});
-$('edf').addEventListener('submit',e=>{e.preventDefault();saveEd()});$('pdf').addEventListener('submit',e=>{e.preventDefault();pasteR()});
+$('edf').addEventListener('submit',e=>{e.preventDefault();saveEd()});$('lf').addEventListener('submit',e=>{e.preventDefault();doLogin()});$('pdf').addEventListener('submit',e=>{e.preventDefault();pasteR()});
 $('ed').addEventListener('cancel',e=>{e.preventDefault();closeEd()});
 
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!D&&!busy&&got)reload()});
