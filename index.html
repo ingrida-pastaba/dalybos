@@ -84,7 +84,10 @@ label.f{display:grid;gap:4px;font-size:14px}label.f>*{font-size:16px}
 .modes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.modes button{padding:6px 4px;margin-right:-1.5px;font-size:15px}.modes [aria-pressed=true]{background:var(--ink);color:var(--bg)}
 @media(max-width:460px){.modes{grid-template-columns:1fr 1fr}.modes button{margin-bottom:-1.5px}}
 .p{display:grid;grid-template-columns:28px minmax(0,1fr) 96px 92px;gap:10px;align-items:center;min-height:52px;border-top:1px solid var(--line)}.p .num{text-align:right}.p input:not([type=checkbox]){text-align:right}.p label{overflow-wrap:anywhere}
-.it{border-top:1px solid var(--line);padding-block:10px;display:grid;gap:8px}.it>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px}.it>div:first-child button{padding:0}.it input[data-k=amt]{text-align:right}.it select{max-width:260px}
+.it{border-top:1px solid var(--line);padding-block:10px;display:grid;gap:8px}.it>div:first-child{display:grid;grid-template-columns:minmax(0,1fr) 96px 44px;gap:8px}.it>div:first-child button{padding:0}.it input[data-k=amt]{text-align:right}.it select{max-width:260px}.ci{display:flex;align-items:center;gap:8px}
+.ic{width:24px;height:24px;flex:none;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cp{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.cp button{display:flex;align-items:center;gap:8px;padding:6px 8px;border-color:var(--line);font-size:14.5px;line-height:1.15;text-align:left}.cp [aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wi{display:flex;align-items:center;gap:8px}
 #items>summary{min-height:44px;padding-block:10px;cursor:pointer;border-top:1px solid var(--line)}#csum{margin-top:4px}
 .chips{display:flex;flex-wrap:wrap;gap:6px}.chips button{padding:4px 12px;border-color:var(--line);color:var(--mute);font-size:15px}.chips [aria-pressed=true]{border-color:var(--ink);background:var(--band);color:var(--ink)}
 .chk{background:var(--y)!important;color:#111!important;border-color:#111!important}
@@ -142,7 +145,12 @@ const num=num_,cents=cents_,alloc=alloc_,compute=calc_;
 const pl=(n,a,b,c)=>n%10===1&&n%100!==11?a:n%10>1&&(n%100<10||n%100>20)?b:c;
 const ls={get(k){try{return localStorage.getItem(k)}catch{return null}},set(k,v){try{localStorage.setItem(k,v)}catch{}}};
 
-const CATS={maistas:'Maistas',gerimai:'Nealkoholiniai gėrimai',alkoholis:'Alkoholis',tabakas:'Tabakas',buitis:'Namų ūkio prekės',higiena:'Higiena ir kosmetika',vaistai:'Vaistai',kavine:'Kavinės ir restoranai',transportas:'Transportas ir kuras',nakvyne:'Nakvynė',pramogos:'Pramogos',apranga:'Drabužiai ir avalynė',kita:'Kita'},BEN='bendra';
+const CATS={maistas:'Maistas',alkoholis:'Alkoholis',kavine:'Kavinės ir restoranai',transportas:'Transportas ir kuras',taksi:'Taksi',nakvyne:'Nakvynė',lektuvas:'Lėktuvas',kita:'Kita'},BEN='bendra';
+const ICO={maistas:'M4 10h16l-1.6 10H5.6zM8 10l3-6M16 10l-3-6M10 13.5v3M14 13.5v3',alkoholis:'M7 3h10l-.6 5a4.4 4.4 0 0 1-8.8 0zM7.4 7h9.2M12 12v8.5M8 20.5h8',kavine:'M7 3v18M4.5 3v4.5a2.5 2.5 0 0 0 5 0V3M17 21V3c-2 1.2-3 5-3 11h3',transportas:'M5 21V4h9v17M3.5 21h12M7.5 7h4v4h-4zM14 13h2.2v4.8a1.8 1.8 0 0 0 3.6 0V9.5L17 6.5',taksi:'M4 18v-5l2.2-5h11.6l2.2 5v5zM4 13h16M9.5 8V5h5v3M6 18v2.2M18 18v2.2M7 15.5h1.5M15.5 15.5H17',nakvyne:'M3 19.5V6M3 16.5h18v3M21 16.5v-3a3 3 0 0 0-3-3h-8v6M6.6 13.6a1.6 1.6 0 1 0 0-3.2 1.6 1.6 0 0 0 0 3.2',lektuvas:'M12 2.5c-1 0-1.5 1-1.5 2.5v4.2L3 14v2l7.5-2v4L8 20v1.5l4-1 4 1V20l-2.5-2v-4l7.5 2v-2l-7.5-4.8V5c0-1.5-.5-2.5-1.5-2.5z',kita:'M4 4h7l9 9-7 7-9-9zM8.2 8.2h.01',bendra:'M6 18L18 6M7.5 9.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4M16.5 18.5a2 2 0 1 0 0-4 2 2 0 0 0 0 4'};
+const ico=c=>`<svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICO[c]||ICO.kita}"/></svg>`;
+/* Senesnių įrašų kategorijos, kurių sąraše nebėra */
+const catFix=c=>c===BEN||Object.hasOwn(CATS,c)?c:c==='gerimai'?'maistas':c?'kita':c;
+const fixX=x=>({...x,cat:catFix(x.cat),items:(x.items||[]).map(i=>({...i,cat:catFix(i.cat)}))});
 const catOk=c=>Object.hasOwn(CATS,c),catN=c=>c===BEN?'Visam čekiui (nuolaida ir pan.)':catOk(c)?CATS[c]:CATS.kita;
 const catOpts=(v,b)=>Object.keys(CATS).concat(b?BEN:[]).map(k=>`<option value="${k}"${k===v?' selected':''}>${catN(k)}</option>`).join('');
 /* Kaip alloc, bet svoriai gali būti ir neigiami (nuolaidos) */
@@ -156,6 +164,8 @@ function lines(x,ms,pid){
   if(pid&&!own){const a=allocS(x.owed[pid]||0,ls.map(l=>l.c));ls=ls.map((l,i)=>({...l,c:a[i]})).filter(l=>l.c)}
   return ls;
 }
+/* Išlaidos ikona: brangiausia jos kategorija */
+const xc=x=>catSum(lines(x,mem()))[0]?.[0]||'kita';
 const catSum=ls=>{const m={};ls.forEach(l=>{(m[l.cat]??={c:0,l:[]}).c+=l.c;m[l.cat].l.push(l)});return Object.entries(m).sort((a,b)=>b[1].c-a[1].c)};
 let cp='',cm='';
 function drawCats(){
@@ -164,7 +174,7 @@ function drawCats(){
   $('cp').innerHTML='<option value="">Visa grupė</option>'+ms.map(m=>`<option value="${esc(m.id)}"${m.id===cp?' selected':''}>${esc(m.name)}</option>`).join('');
   $('cm').innerHTML='<option value="">Visas laikas</option>'+mo.map(m=>`<option${m===cm?' selected':''}>${esc(m)}</option>`).join('');
   const op=new Set([...document.querySelectorAll('#clist details[open]')].map(e=>e.dataset.c)),all=ex.filter(x=>!cm||x.date.startsWith(cm)).flatMap(x=>lines(x,ms,cp).map(l=>({...l,d:x.date}))),cs=catSum(all),T=all.reduce((a,l)=>a+l.c,0),mx=Math.max(1,...cs.map(c=>c[1].c));
-  $('clist').innerHTML=cs.map(([k,v])=>`<details class="cat" data-c="${k}"${op.has(k)?' open':''}><summary><span>${catN(k)}</span><b class="num">${fmt(v.c)}</b><span class="mute num">${T>0?Math.round(v.c/T*100):0} %</span><i style="--v:${Math.max(0,v.c/mx*100)}%"></i></summary><ul>${v.l.map(l=>`<li><span>${esc(l.name)} <span class="mute num">${esc(l.d)}</span></span><span class="num">${fmt(l.c)}</span></li>`).join('')}</ul></details>`).join('')||'<p class="mute">Šiuo laikotarpiu išlaidų nėra.</p>';
+  $('clist').innerHTML=cs.map(([k,v])=>`<details class="cat" data-c="${k}"${op.has(k)?' open':''}><summary><span class="wi">${ico(k)}<span>${catN(k)}</span></span><b class="num">${fmt(v.c)}</b><span class="mute num">${T>0?Math.round(v.c/T*100):0} %</span><i style="--v:${Math.max(0,v.c/mx*100)}%"></i></summary><ul>${v.l.map(l=>`<li><span>${esc(l.name)} <span class="mute num">${esc(l.d)}</span></span><span class="num">${fmt(l.c)}</span></li>`).join('')}</ul></details>`).join('')||'<p class="mute">Šiuo laikotarpiu išlaidų nėra.</p>';
 }
 const balances=(ms,xs)=>{const b={};ms.forEach(m=>b[m.id]=0);xs.forEach(x=>{b[x.payer]=(b[x.payer]||0)+x.cents;for(const k in x.owed)b[k]=(b[k]||0)-x.owed[k]});return b};
 function settle(b){
@@ -186,7 +196,7 @@ async function run(f,x){
   catch{throw'Nepavyko pasiekti lentelės. Patikrinkite ryšį ir bandykite dar kartą.'}
   if(j.error)throw j.error;return j;
 }
-function take(j){if(!location.hash)history.replaceState(null,'','#a='+A);ls.set('dalybos-n','a='+A);ls.set(KL,K);$('login').hidden=true;$('out').hidden=false;document.title=j.title;S=j;got=true;groups=[{id:'g',name:j.title,members:j.members}];xs=j.xs.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));say('');$('me').textContent='Prisijungta: '+j.me;$('paste').hidden=!j.admin;$('reload').hidden=false;draw()}
+function take(j){if(!location.hash)history.replaceState(null,'','#a='+A);ls.set('dalybos-n','a='+A);ls.set(KL,K);$('login').hidden=true;$('out').hidden=false;document.title=j.title;S=j;got=true;groups=[{id:'g',name:j.title,members:j.members}];xs=j.xs.map(fixX).sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:(b.at||0)-(a.at||0));say('');$('me').textContent='Prisijungta: '+j.me;$('paste').hidden=!j.admin;$('reload').hidden=false;draw()}
 const pack=d=>({id:d.id||d.nid,kind:d.kind,title:d.title,note:d.note,date:d.date,total:d.total,payer:d.payer,to:d.to,mode:d.mode,on:d.on,w:d.w,a:d.a,cat:d.cat,items:d.items.map(i=>({name:i.name,amt:i.amt,cat:i.cat||d.cat,who:[...i.who]}))});
 function toast(t,fn,end){clearTimeout(toastT);undo?.end?.();undo=fn||end?{fn,end}:null;$('toast').hidden=false;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!fn;toastT=setTimeout(()=>{undo?.end?.();undo=null;$('toast').hidden=true},7000)}
 
@@ -200,7 +210,7 @@ function draw(){
   $('settle').innerHTML=s.length?s.map((x,i)=>`<div class="set"><span>${esc(nm(x.from))} → ${esc(nm(x.to))}</span><b class="num">${fmt(x.c)}</b><button data-act="pay" data-i="${i}" style="grid-column:1/-1">Įrašyti grąžinimą</button></div>`).join(''):`<p class="mute">${xs.length?'Visi atsiskaitę.':'Pridėjus išlaidų, čia matysite, kas kam turi pervesti.'}</p>`;
   $('q').hidden=xs.length<6;const q=$('q').hidden?'':$('q').value.trim().toLowerCase();
   const l=xs.filter(x=>!q||(x.title+' '+(x.note||'')+' '+nm(x.payer)+' '+x.date).toLowerCase().includes(q));
-  $('list').innerHTML=l.map(x=>{const t=x.kind==='transfer',who=g.members.filter(m=>x.owed[m.id]);return`<button class="ex" data-act="open" data-id="${esc(x.id)}"><b>${t?`Grąžinimas: ${esc(nm(x.payer))} → ${esc(nm(x.to))}`:esc(x.title)}</b><b class="num">${fmt(x.cents)}</b><span class="mute">${esc(x.date)}${t?'':` · sumokėjo ${esc(nm(x.payer))} · ${who.map(m=>esc(m.name)+' <span class="num">'+fmt(x.owed[m.id])+'</span>').join(', ')}`}${x.items.length?' · '+x.items.length+' '+pl(x.items.length,'prekė','prekės','prekių'):''} · įrašė ${esc(x.by)}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</button>`}).join('')||`<p class="mute">${q?'Nieko nerasta.':'Pridėkite pirmą išlaidą.'}</p>`;
+  $('list').innerHTML=l.map(x=>{const t=x.kind==='transfer',who=g.members.filter(m=>x.owed[m.id]);return`<button class="ex" data-act="open" data-id="${esc(x.id)}"><b>${t?`Grąžinimas: ${esc(nm(x.payer))} → ${esc(nm(x.to))}`:`<span class="wi">${ico(xc(x))}<span>${esc(x.title)}</span></span>`}</b><b class="num">${fmt(x.cents)}</b><span class="mute">${esc(x.date)}${t?'':` · sumokėjo ${esc(nm(x.payer))} · ${who.map(m=>esc(m.name)+' <span class="num">'+fmt(x.owed[m.id])+'</span>').join(', ')}`}${x.items.length?' · '+x.items.length+' '+pl(x.items.length,'prekė','prekės','prekių'):''} · įrašė ${esc(x.by)}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</button>`}).join('')||`<p class="mute">${q?'Nieko nerasta.':'Pridėkite pirmą išlaidą.'}</p>`;
   drawCats();
 }
 
@@ -226,10 +236,10 @@ function renderSplit(){
   if(D.mode==='items')h+=itemsHtml(ms,true);
   h+=ms.map((m,i)=>{const d=esc(m.id);return`<div class="p">${D.mode==='equal'?`<input type="checkbox" id="s${i}" data-on="${d}"${D.on[m.id]?' checked':''}>`:'<span></span>'}<label for="s${i}">${esc(m.name)}</label>${D.mode==='shares'?`<input id="s${i}" data-w="${d}" inputmode="decimal" autocomplete="off" value="${esc(D.w[m.id]??'')}" placeholder="0">`:D.mode==='amounts'?`<input id="s${i}" data-a="${d}" inputmode="decimal" autocomplete="off" value="${esc(D.a[m.id]??'')}" placeholder="0,00">`:'<span></span>'}<span class="num" data-o="${d}"></span></div>`}).join('');
   $('split').innerHTML=h+'</div>';
-  $('more').innerHTML=(D.items.length&&D.mode!=='items'?`<details id="items"${D.io?' open':''}><summary>Prekės ir jų kategorijos (${D.items.length})</summary>${itemsHtml(ms,false)}</details>`:D.items.length?'':`<label class="f">Kategorija<select id="f-cat" data-f="cat">${catOpts(D.cat)}</select></label><button type="button" class="text" data-act="iadd" style="margin-top:6px">Išskaidyti prekėmis</button>`)+'<p class="mute" id="csum"></p>';
+  $('more').innerHTML=(D.items.length&&D.mode!=='items'?`<details id="items"${D.io?' open':''}><summary>Prekės ir jų kategorijos (${D.items.length})</summary>${itemsHtml(ms,false)}</details>`:D.items.length?'':`<h3 style="font-size:16px;margin-bottom:8px">Kategorija</h3><div class="cp">${Object.keys(CATS).map(k=>`<button type="button" data-act="cat" data-c="${k}" aria-pressed="${D.cat===k}">${ico(k)}<span>${catN(k)}</span></button>`).join('')}</div><button type="button" class="text" data-act="iadd" style="margin-top:6px">Išskaidyti prekėmis</button>`)+'<p class="mute" id="csum"></p>';
   const dt=$('items');if(dt)dt.ontoggle=()=>{if(D)D.io=dt.open};calc();
 }
-function itemsHtml(ms,chips){return D.items.map((it,i)=>`<div class="it"><div><input id="in${i}" data-it="${i}" data-k="name" aria-label="Prekė" placeholder="Prekė" value="${esc(it.name)}"><input id="ia${i}" data-it="${i}" data-k="amt" class="${it.chk?'chk':''}" inputmode="decimal" aria-label="Prekės suma" placeholder="0,00" value="${esc(it.amt)}"><button type="button" data-act="idel" data-i="${i}" aria-label="Pašalinti prekę">×</button></div><select id="ic${i}" data-it="${i}" data-k="cat" aria-label="Kategorija">${catOpts(it.cat,true)}</select>${chips?`<div class="chips">${ms.map(m=>`<button type="button" data-act="who" data-i="${i}" data-p="${esc(m.id)}" aria-pressed="${it.who.includes(m.id)}">${esc(m.name)}</button>`).join('')}</div>`:''}</div>`).join('')+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-block:6px 12px"><button type="button" data-act="iadd">Pridėti prekę</button><button type="button" data-act="idiff" id="idiff" hidden></button></div>`}
+function itemsHtml(ms,chips){return D.items.map((it,i)=>`<div class="it"><div><input id="in${i}" data-it="${i}" data-k="name" aria-label="Prekė" placeholder="Prekė" value="${esc(it.name)}"><input id="ia${i}" data-it="${i}" data-k="amt" class="${it.chk?'chk':''}" inputmode="decimal" aria-label="Prekės suma" placeholder="0,00" value="${esc(it.amt)}"><button type="button" data-act="idel" data-i="${i}" aria-label="Pašalinti prekę">×</button></div><div class="ci"><span>${ico(it.cat)}</span><select id="ic${i}" data-it="${i}" data-k="cat" aria-label="Kategorija">${catOpts(it.cat,true)}</select></div>${chips?`<div class="chips">${ms.map(m=>`<button type="button" data-act="who" data-i="${i}" data-p="${esc(m.id)}" aria-pressed="${it.who.includes(m.id)}">${esc(m.name)}</button>`).join('')}</div>`:''}</div>`).join('')+`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-block:6px 12px"><button type="button" data-act="iadd">Pridėti prekę</button><button type="button" data-act="idiff" id="idiff" hidden></button></div>`}
 function calc(){const r=compute(D,mem());document.querySelectorAll('#split [data-o]').forEach(e=>e.textContent=fmt(r.o[e.dataset.o]||0));
   $('err').textContent=String(D.total).trim()===''?'':r.err;const T=cents(D.total),its=D.items.map(i=>({...i,cents:cents(i.amt)||0})),df=T-its.reduce((a,i)=>a+i.cents,0),b=$('idiff');if(b){b.hidden=!df||!its.length||isNaN(df);b.textContent='Skirtumą '+fmt(df)+' įrašyti eilute'}
   const c=$('csum');if(c)c.textContent=its.length&&T>0?catSum(lines({title:D.title,cents:T,cat:D.cat,items:its,owed:{}},mem())).map(([k,v])=>catN(k)+' '+fmt(v.c)).join(' · '):'';return{...r,df}}
@@ -258,7 +268,7 @@ function pasteR(){
   let j;try{const t=$('ptext').value;j=JSON.parse(t.slice(t.indexOf('{'),t.lastIndexOf('}')+1))}catch{j=null}
   if(!j||j.v!=='cekis1'||!Array.isArray(j.items))return void($('perr').textContent='Tai ne nukopijuotas čekis. Claude programėlėje spauskite „Kopijuoti“ ir įklijuokite dar kartą.');
   const ids=mem().map(m=>m.id),ok=c=>Number.isInteger(c);$('pd').close();
-  openEd(fresh({title:String(j.title||'').slice(0,120),date:/^\d{4}-\d\d-\d\d$/.test(j.date)?j.date:today(),total:ok(j.cents)?plain(j.cents):'',cat:catOk(j.cat)?j.cat:'kita',items:j.items.filter(i=>i&&ok(i.cents)).slice(0,150).map(i=>({name:String(i.name||'').slice(0,120),amt:plain(i.cents),cat:i.cat===BEN||catOk(i.cat)?i.cat:'kita',who:[...ids]}))}));
+  openEd(fresh({title:String(j.title||'').slice(0,120),date:/^\d{4}-\d\d-\d\d$/.test(j.date)?j.date:today(),total:ok(j.cents)?plain(j.cents):'',cat:catFix(j.cat)||'kita',items:j.items.filter(i=>i&&ok(i.cents)).slice(0,150).map(i=>({name:String(i.name||'').slice(0,120),amt:plain(i.cents),cat:catFix(i.cat)||'kita',who:[...ids]}))}));
 }
 
 const acts={
@@ -270,12 +280,13 @@ const acts={
   iadd(){D.io=true;D.items.push({name:'',amt:'',cat:D.cat,who:mem().map(m=>m.id)});renderSplit();$('in'+(D.items.length-1)).focus()},idel(b){D.items.splice(b.dataset.i,1);renderSplit()},
   idiff(){const f=calc().df;D.items.push({name:'Skirtumas',amt:plain(f),cat:BEN,who:mem().map(m=>m.id)});renderSplit()},
   who(b){const w=D.items[b.dataset.i].who,k=w.indexOf(b.dataset.p);k<0?w.push(b.dataset.p):w.splice(k,1);b.setAttribute('aria-pressed',k<0);calc()},
+  cat(b){D.cat=b.dataset.c;b.parentNode.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b))},
   undo(){const u=undo;undo=null;clearTimeout(toastT);$('toast').hidden=true;u?.fn?.()}
 };
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(b)acts[b.dataset.act](b)});
 document.addEventListener('input',e=>{const t=e.target,s=t.dataset;
   if(t.id==='q')return draw();if(t.id==='cp'){cp=t.value;return drawCats()}if(t.id==='cm'){cm=t.value;return drawCats()}if(!D)return;
-  if(s.f){D[s.f]=t.value;if(s.f==='date')D.dt=true;D.chk[s.f]=false;t.classList.remove('chk')}else if(s.on)D.on[s.on]=t.checked;else if(s.w)D.w[s.w]=t.value;else if(s.a)D.a[s.a]=t.value;else if(s.it){D.items[s.it][s.k]=t.value;if(s.k==='amt'){D.items[s.it].chk=false;t.classList.remove('chk')}}else return;calc()});
+  if(s.f){D[s.f]=t.value;if(s.f==='date')D.dt=true;D.chk[s.f]=false;t.classList.remove('chk')}else if(s.on)D.on[s.on]=t.checked;else if(s.w)D.w[s.w]=t.value;else if(s.a)D.a[s.a]=t.value;else if(s.it){D.items[s.it][s.k]=t.value;if(s.k==='cat')t.previousElementSibling.innerHTML=ico(t.value);if(s.k==='amt'){D.items[s.it].chk=false;t.classList.remove('chk')}}else return;calc()});
 $('edf').addEventListener('submit',e=>{e.preventDefault();saveEd()});$('lf').addEventListener('submit',e=>{e.preventDefault();doLogin()});$('pdf').addEventListener('submit',e=>{e.preventDefault();pasteR()});
 $('ed').addEventListener('cancel',e=>{e.preventDefault();closeEd()});
 
