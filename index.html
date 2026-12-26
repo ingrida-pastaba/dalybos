@@ -60,6 +60,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--i
 .ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;width:100%;text-align:left;border:0;border-top:1.5px solid var(--line);padding:12px 0}.ex:hover b{text-decoration:underline}
 .ex b{font-weight:700;overflow-wrap:anywhere}.ex .mute{grid-column:1/-1}
 #list{margin-top:14px}
+.pay{background:var(--band);color:var(--ink);font-weight:700;padding:2px 8px;margin-inline:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.ex .mute{line-height:1.75}
 .set{border-top:1.5px solid var(--ink);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}.set b{font-size:22px}.set span{overflow-wrap:anywhere}
 #settle{margin-top:14px}
 #cats{margin-top:44px}.flt{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-block:12px}
@@ -210,7 +211,7 @@ function draw(){
   $('settle').innerHTML=s.length?s.map((x,i)=>`<div class="set"><span>${esc(nm(x.from))} → ${esc(nm(x.to))}</span><b class="num">${fmt(x.c)}</b><button data-act="pay" data-i="${i}" style="grid-column:1/-1">Įrašyti grąžinimą</button></div>`).join(''):`<p class="mute">${xs.length?'Visi atsiskaitę.':'Pridėjus išlaidų, čia matysite, kas kam turi pervesti.'}</p>`;
   $('q').hidden=xs.length<6;const q=$('q').hidden?'':$('q').value.trim().toLowerCase();
   const l=xs.filter(x=>!q||(x.title+' '+(x.note||'')+' '+nm(x.payer)+' '+x.date).toLowerCase().includes(q));
-  $('list').innerHTML=l.map(x=>{const t=x.kind==='transfer',who=g.members.filter(m=>x.owed[m.id]);return`<button class="ex" data-act="open" data-id="${esc(x.id)}"><b>${t?`Grąžinimas: ${esc(nm(x.payer))} → ${esc(nm(x.to))}`:`<span class="wi">${ico(xc(x))}<span>${esc(x.title)}</span></span>`}</b><b class="num">${fmt(x.cents)}</b><span class="mute">${esc(x.date)}${t?'':` · sumokėjo ${esc(nm(x.payer))} · ${who.map(m=>esc(m.name)+' <span class="num">'+fmt(x.owed[m.id])+'</span>').join(', ')}`}${x.items.length?' · '+x.items.length+' '+pl(x.items.length,'prekė','prekės','prekių'):''} · įrašė ${esc(x.by)}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</button>`}).join('')||`<p class="mute">${q?'Nieko nerasta.':'Pridėkite pirmą išlaidą.'}</p>`;
+  $('list').innerHTML=l.map(x=>{const t=x.kind==='transfer',who=g.members.filter(m=>x.owed[m.id]);return`<button class="ex" data-act="open" data-id="${esc(x.id)}"><b>${t?`Grąžinimas: ${esc(nm(x.payer))} → ${esc(nm(x.to))}`:`<span class="wi">${ico(xc(x))}<span>${esc(x.title)}</span></span>`}</b><b class="num">${fmt(x.cents)}</b><span class="mute">${esc(x.date)}${t?'':` <mark class="pay">Sumokėjo ${esc(nm(x.payer))}</mark> ${who.map(m=>esc(m.name)+' <span class="num">'+fmt(x.owed[m.id])+'</span>').join(', ')}`}${x.items.length?' · '+x.items.length+' '+pl(x.items.length,'prekė','prekės','prekių'):''} · įrašė ${esc(x.by)}</span>${x.note?`<span class="nt">${esc(x.note)}</span>`:''}</button>`}).join('')||`<p class="mute">${q?'Nieko nerasta.':'Pridėkite pirmą išlaidą.'}</p>`;
   drawCats();
 }
 
