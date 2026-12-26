@@ -60,6 +60,7 @@ input[type=checkbox]{width:22px;min-height:22px;height:22px;accent-color:var(--i
 .ex{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 16px;width:100%;text-align:left;border:0;border-top:1.5px solid var(--line);padding:12px 0}.ex:hover b{text-decoration:underline}
 .ex b{font-weight:700;overflow-wrap:anywhere}.ex .mute{grid-column:1/-1}
 #list{margin-top:14px}
+.tot{display:grid;grid-template-columns:minmax(0,1fr) auto 44px;gap:10px;padding:12px 0;border-top:1.5px solid var(--ink);font-size:18px}
 .pay{background:var(--band);color:var(--ink);font-weight:700;padding:2px 8px;margin-inline:4px;-webkit-box-decoration-break:clone;box-decoration-break:clone}.ex .mute{line-height:1.75}
 .set{border-top:1.5px solid var(--ink);padding:12px 0;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;align-items:center}.set b{font-size:22px}.set span{overflow-wrap:anywhere}
 #settle{margin-top:14px}
@@ -175,7 +176,7 @@ function drawCats(){
   $('cp').innerHTML='<option value="">Visa grupė</option>'+ms.map(m=>`<option value="${esc(m.id)}"${m.id===cp?' selected':''}>${esc(m.name)}</option>`).join('');
   $('cm').innerHTML='<option value="">Visas laikas</option>'+mo.map(m=>`<option${m===cm?' selected':''}>${esc(m)}</option>`).join('');
   const op=new Set([...document.querySelectorAll('#clist details[open]')].map(e=>e.dataset.c)),all=ex.filter(x=>!cm||x.date.startsWith(cm)).flatMap(x=>lines(x,ms,cp).map(l=>({...l,d:x.date}))),cs=catSum(all),T=all.reduce((a,l)=>a+l.c,0),mx=Math.max(1,...cs.map(c=>c[1].c));
-  $('clist').innerHTML=cs.map(([k,v])=>`<details class="cat" data-c="${k}"${op.has(k)?' open':''}><summary><span class="wi">${ico(k)}<span>${catN(k)}</span></span><b class="num">${fmt(v.c)}</b><span class="mute num">${T>0?Math.round(v.c/T*100):0} %</span><i style="--v:${Math.max(0,v.c/mx*100)}%"></i></summary><ul>${v.l.map(l=>`<li><span>${esc(l.name)} <span class="mute num">${esc(l.d)}</span></span><span class="num">${fmt(l.c)}</span></li>`).join('')}</ul></details>`).join('')||'<p class="mute">Šiuo laikotarpiu išlaidų nėra.</p>';
+  $('clist').innerHTML=cs.map(([k,v])=>`<details class="cat" data-c="${k}"${op.has(k)?' open':''}><summary><span class="wi">${ico(k)}<span>${catN(k)}</span></span><b class="num">${fmt(v.c)}</b><span class="mute num">${T>0?Math.round(v.c/T*100):0} %</span><i style="--v:${Math.max(0,v.c/mx*100)}%"></i></summary><ul>${v.l.map(l=>`<li><span>${esc(l.name)} <span class="mute num">${esc(l.d)}</span></span><span class="num">${fmt(l.c)}</span></li>`).join('')}</ul></details>`).join('')+(cs.length?`<div class="tot"><b>Iš viso</b><b class="num">${fmt(T)}</b><span></span></div>`:'')||'<p class="mute">Šiuo laikotarpiu išlaidų nėra.</p>';
 }
 const balances=(ms,xs)=>{const b={};ms.forEach(m=>b[m.id]=0);xs.forEach(x=>{b[x.payer]=(b[x.payer]||0)+x.cents;for(const k in x.owed)b[k]=(b[k]||0)-x.owed[k]});return b};
 function settle(b){
